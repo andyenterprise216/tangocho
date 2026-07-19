@@ -495,7 +495,7 @@
     });
     $("emptyList").style.display = words.length ? "none" : "";
     $("listStats").textContent = words.length
-      ? (q ? shown.length + " 件がヒット" : "★をタップすると苦手マークを付け外しできます")
+      ? (q ? shown.length + " 件がヒット" : "😵をタップすると苦手マークを付け外しできます")
       : "";
 
     shown.forEach(function (w) {
@@ -504,7 +504,7 @@
 
       var star = document.createElement("button");
       star.className = "icon-btn weak-toggle" + (w.weak ? " on" : "");
-      star.textContent = "⭐";
+      star.textContent = "😵";
       star.title = "苦手マーク";
       star.addEventListener("click", function () {
         w.weak = !w.weak;
