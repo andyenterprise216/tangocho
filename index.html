@@ -19,6 +19,7 @@
     --weak: #d9822b;
     --weak-soft: #faeede;
     --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+    --deck-color: #3a6ea5;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -51,8 +52,19 @@
     max-width: 640px;
     margin: 0 auto;
   }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   header h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
-  header .count { color: var(--sub); font-size: 13px; margin-top: 2px; }
+  header .count { color: var(--sub); font-size: 13px; margin-top: 4px; }
+  #deckChip {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line); background: var(--card);
+    border-radius: 99px; padding: 7px 12px;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    cursor: pointer; font-family: inherit; box-shadow: var(--shadow);
+    max-width: 55%;
+  }
+  #deckChipName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deck-dot { width: 13px; height: 13px; border-radius: 50%; flex: none; background: var(--deck-color); }
   main { max-width: 640px; margin: 0 auto; padding: 4px 16px 24px; }
   .tab-page { display: none; }
   .tab-page.active { display: block; }
@@ -91,7 +103,7 @@
     background: var(--bg); color: var(--text);
     font-family: inherit;
   }
-  input[type=text]:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  input[type=text]:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border: none; border-radius: 10px; cursor: pointer;
@@ -122,7 +134,7 @@
   #studyArea { display: none; }
   #studyProgress { text-align: center; color: var(--sub); font-size: 13px; margin-bottom: 10px; }
   #progressBar { height: 4px; background: var(--line); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
-  #progressFill { height: 100%; width: 0%; background: var(--accent); border-radius: 2px; transition: width .25s; }
+  #progressFill { height: 100%; width: 0%; background: var(--deck-color); border-radius: 2px; transition: width .25s; }
 
   .card-scene { perspective: 1200px; margin-bottom: 16px; }
   .flip-card {
@@ -134,6 +146,7 @@
   .flip-face {
     position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    border-top: 5px solid var(--deck-color);
     box-shadow: var(--shadow);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 24px; text-align: center;
@@ -176,6 +189,7 @@
   #searchBox { margin-bottom: 12px; }
   .word-item {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    border-left: 5px solid var(--deck-color);
     padding: 12px 14px; margin-bottom: 8px;
     display: flex; align-items: center; gap: 10px;
     box-shadow: var(--shadow);
@@ -196,8 +210,46 @@
   /* ---------- data ---------- */
   .dl-row { display: flex; flex-direction: column; gap: 10px; }
   #importFile { display: none; }
-  .radio-row { display: flex; gap: 16px; font-size: 14px; margin: 10px 0 12px; }
+  .radio-row { display: flex; gap: 16px; font-size: 14px; margin: 10px 0 12px; flex-wrap: wrap; }
   .radio-row label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .radio-title { font-size: 13px; color: var(--sub); margin-top: 8px; }
+
+  /* ---------- deck modal ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: none; z-index: 40;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-sheet {
+    background: var(--card); width: 100%; max-width: 640px;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    max-height: 80vh; overflow: auto;
+  }
+  @media (min-width: 700px) {
+    .modal-overlay { align-items: center; padding: 20px; }
+    .modal-sheet { border-radius: 18px; }
+  }
+  .modal-sheet h2 { font-size: 16px; margin: 0 0 14px; }
+  .deck-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 12px; border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 8px; cursor: pointer; background: var(--bg);
+  }
+  .deck-row .deck-dot { width: 15px; height: 15px; }
+  .deck-row .deck-name { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deck-row .deck-count { color: var(--sub); font-size: 12.5px; flex: none; }
+  .deck-row .check { flex: none; font-size: 15px; width: 20px; text-align: center; }
+  .modal-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+  .color-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 18px; }
+  .color-swatch {
+    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; padding: 0;
+  }
+  .color-swatch.sel { border-color: var(--text); transform: scale(1.1); }
+  #deckDeleteBtn { margin-top: 14px; color: var(--danger); border-color: var(--danger); width: 100%; }
 
   /* toast */
   #toast {
@@ -214,7 +266,14 @@
 <body>
 
 <header>
-  <h1>📒 マイ単語帳</h1>
+  <div class="header-row">
+    <h1>📒 マイ単語帳</h1>
+    <button id="deckChip" title="単語帳を切り替え">
+      <span class="deck-dot" id="chipDot"></span>
+      <span id="deckChipName"></span>
+      <span style="color:var(--sub);">▾</span>
+    </button>
+  </div>
   <div class="count" id="headerCount"></div>
 </header>
 
@@ -302,6 +361,9 @@
         <label class="field">メモ（任意・例文など）
           <textarea id="inMemo" rows="2" placeholder="例: She was reluctant to go."></textarea>
         </label>
+        <label class="field" id="deckSelectField" style="display:none;">単語帳（変えるとその冊に移動します）
+          <select id="inDeck"></select>
+        </label>
         <div class="row">
           <button type="submit" class="btn" id="saveBtn">追加する</button>
           <button type="button" class="btn ghost" id="cancelEditBtn" style="display:none;">キャンセル</button>
@@ -312,19 +374,24 @@
     <input type="text" id="searchBox" placeholder="🔍 検索（英語・日本語）" autocomplete="off">
     <div class="list-stats" id="listStats"></div>
     <div id="wordList"></div>
-    <div id="emptyList" style="display:none;">まだ単語がありません。<br>上のフォームから追加してみましょう。</div>
+    <div id="emptyList" style="display:none;">この単語帳にはまだ単語がありません。<br>上のフォームから追加してみましょう。</div>
   </section>
 
   <!-- ================= データタブ ================= -->
   <section id="page-data" class="tab-page">
     <div class="panel">
       <h2>ダウンロード（書き出し）</h2>
+      <div class="radio-title">CSVに含める範囲</div>
+      <div class="radio-row">
+        <label><input type="radio" name="csvScope" value="current" checked>今の単語帳のみ</label>
+        <label><input type="radio" name="csvScope" value="all">すべての単語帳</label>
+      </div>
       <div class="dl-row">
         <button class="btn secondary" id="exportCsvBtn">📄 CSVをダウンロード（AI・表計算用）</button>
-        <button class="btn secondary" id="exportJsonBtn">💾 JSONをダウンロード（バックアップ用）</button>
+        <button class="btn secondary" id="exportJsonBtn">💾 JSONをダウンロード（全単語帳のバックアップ）</button>
       </div>
       <p class="hint">
-        CSVはExcelやGoogleスプレッドシートで開けるほか、そのままAI（Claudeなど）に添付して「この単語で問題を作って」のように使えます。JSONは全データの完全なバックアップです。
+        CSVはExcelやGoogleスプレッドシートで開けるほか、そのままAI（Claudeなど）に添付して「この単語で問題を作って」のように使えます。JSONはすべての単語帳をまとめた完全なバックアップです。
       </p>
     </div>
 
@@ -332,12 +399,12 @@
       <h2>読み込み（インポート）</h2>
       <div class="radio-row">
         <label><input type="radio" name="importMode" value="merge" checked>追加する（重複はスキップ）</label>
-        <label><input type="radio" name="importMode" value="replace">全部置き換える</label>
+        <label><input type="radio" name="importMode" value="replace">置き換える</label>
       </div>
       <button class="btn secondary wide" id="importBtn">📂 ファイルを選んで読み込む</button>
       <input type="file" id="importFile" accept=".csv,.json,text/csv,application/json">
       <p class="hint">
-        CSV・JSONどちらも読み込めます。<b>スマホ⇔パソコンの同期方法：</b>片方の端末でJSONをダウンロード → LINEのKeepメモやメール等で自分に送る → もう片方の端末で読み込む、でデータを揃えられます。
+        CSV・JSONどちらも読み込めます。ファイルに単語帳の情報が入っていれば各冊へ、なければ今開いている単語帳に読み込みます。<b>スマホ⇔パソコンの同期方法：</b>片方の端末でJSONをダウンロード → LINEのKeepメモやメール等で自分に送る → もう片方の端末で「置き換える」で読み込む、でデータを揃えられます。
       </p>
     </div>
 
@@ -357,39 +424,116 @@
   <button data-page="data"><span class="icon">📤</span>データ</button>
 </nav>
 
+<!-- ================= 単語帳の切り替えモーダル ================= -->
+<div class="modal-overlay" id="deckModal">
+  <div class="modal-sheet">
+    <h2>単語帳をえらぶ</h2>
+    <div id="deckListModal"></div>
+    <div class="modal-btns">
+      <button class="btn secondary wide" id="newDeckBtn">＋ 新しい単語帳を作る</button>
+      <button class="btn ghost wide" id="closeDeckModal">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 単語帳の作成・編集モーダル ================= -->
+<div class="modal-overlay" id="deckEditModal">
+  <div class="modal-sheet">
+    <h2 id="deckEditTitle">新しい単語帳</h2>
+    <label class="field">名前
+      <input type="text" id="deckNameInput" placeholder="例: 英検準1級" autocomplete="off">
+    </label>
+    <div class="radio-title">色をえらぶ</div>
+    <div class="color-row" id="colorRow"></div>
+    <div class="row">
+      <button class="btn" id="deckSaveBtn">作成する</button>
+      <button class="btn ghost" id="deckCancelBtn">キャンセル</button>
+    </div>
+    <button class="btn ghost small" id="deckDeleteBtn" style="display:none;">🗑️ この単語帳を削除する</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
 "use strict";
 (function () {
-  var STORAGE_KEY = "my-tango-cho-v1";
+  var KEY_V1 = "my-tango-cho-v1";
+  var KEY_V2 = "my-tango-cho-v2";
+  var DECK_COLORS = ["#3a6ea5", "#4d8b6f", "#d9822b", "#c0564f", "#7d6aa8", "#3d8f8a", "#c06284", "#6b7d46"];
   var $ = function (id) { return document.getElementById(id); };
 
   /* ================= データ ================= */
-  var words = [];
+  var data = { decks: [], words: [], currentDeckId: null };
   var storageOk = true;
+
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
 
   function load() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) words = parsed.filter(function (w) { return w && w.word; });
+      var raw2 = localStorage.getItem(KEY_V2);
+      if (raw2) {
+        var parsed = JSON.parse(raw2);
+        if (parsed && Array.isArray(parsed.decks) && Array.isArray(parsed.words)) data = parsed;
+      } else {
+        /* 旧バージョン（1冊のみ）からの引き継ぎ */
+        var raw1 = localStorage.getItem(KEY_V1);
+        if (raw1) {
+          var oldWords = JSON.parse(raw1);
+          if (Array.isArray(oldWords)) {
+            var deck = { id: newId(), name: "単語帳1", color: DECK_COLORS[0], createdAt: today() };
+            data.decks = [deck];
+            data.words = oldWords.filter(function (w) { return w && w.word; }).map(function (w) {
+              w.deckId = deck.id; return w;
+            });
+            data.currentDeckId = deck.id;
+          }
+        }
       }
     } catch (e) { storageOk = false; }
+    ensureValid();
   }
+
+  function ensureValid() {
+    if (!Array.isArray(data.decks)) data.decks = [];
+    if (!Array.isArray(data.words)) data.words = [];
+    if (!data.decks.length) {
+      data.decks.push({ id: newId(), name: "単語帳1", color: DECK_COLORS[0], createdAt: today() });
+    }
+    var ids = {};
+    data.decks.forEach(function (d) { ids[d.id] = true; });
+    data.words.forEach(function (w) { if (!ids[w.deckId]) w.deckId = data.decks[0].id; });
+    if (!ids[data.currentDeckId]) data.currentDeckId = data.decks[0].id;
+  }
+
   function save() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      localStorage.setItem(KEY_V2, JSON.stringify(data));
     } catch (e) {
       if (storageOk) { storageOk = false; toast("⚠️ 自動保存できません。JSONバックアップを取ってください"); }
     }
     updateHeader();
   }
-  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function today() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+  function currentDeck() {
+    return data.decks.find(function (d) { return d.id === data.currentDeckId; }) || data.decks[0];
+  }
+  function deckWords(deckId) {
+    return data.words.filter(function (w) { return w.deckId === deckId; });
+  }
+  function findDeckByName(name) {
+    var n = String(name).trim().toLowerCase();
+    return data.decks.find(function (d) { return d.name.trim().toLowerCase() === n; });
+  }
+  function nextColor() {
+    var used = {};
+    data.decks.forEach(function (d) { used[d.color] = true; });
+    for (var i = 0; i < DECK_COLORS.length; i++) if (!used[DECK_COLORS[i]]) return DECK_COLORS[i];
+    return DECK_COLORS[data.decks.length % DECK_COLORS.length];
   }
 
   /* ================= 共通UI ================= */
@@ -401,11 +545,23 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
+
+  function applyDeckTheme() {
+    var d = currentDeck();
+    document.documentElement.style.setProperty("--deck-color", d.color);
+    $("deckChipName").textContent = d.name;
+  }
+
   function updateHeader() {
-    var weak = words.filter(function (w) { return w.weak; }).length;
-    $("headerCount").textContent = words.length ? "全 " + words.length + " 語（苦手 " + weak + " 語）" : "単語を追加してはじめよう";
-    $("setupHint").textContent = words.length
-      ? "" : "まだ単語がありません。「単語一覧」タブから追加してください。";
+    var d = currentDeck();
+    var ws = deckWords(d.id);
+    var weak = ws.filter(function (w) { return w.weak; }).length;
+    var extra = data.decks.length > 1 ? "　📚 全" + data.decks.length + "冊 計" + data.words.length + "語" : "";
+    $("headerCount").textContent = ws.length
+      ? "この単語帳: " + ws.length + " 語（苦手 " + weak + " 語）" + extra
+      : "単語を追加してはじめよう" + extra;
+    $("setupHint").textContent = ws.length
+      ? "" : "「" + d.name + "」にはまだ単語がありません。「単語一覧」タブから追加してください。";
   }
 
   /* タブ切替 */
@@ -435,8 +591,173 @@
     });
   });
 
+  /* ================= 単語帳モーダル ================= */
+  $("deckChip").addEventListener("click", function () {
+    renderDeckModal();
+    $("deckModal").classList.add("show");
+  });
+  $("closeDeckModal").addEventListener("click", function () { $("deckModal").classList.remove("show"); });
+  $("deckModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("show"); });
+  $("deckEditModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("show"); });
+
+  function renderDeckModal() {
+    var box = $("deckListModal");
+    box.innerHTML = "";
+    data.decks.forEach(function (d) {
+      var row = document.createElement("div");
+      row.className = "deck-row";
+      if (d.id === data.currentDeckId) row.style.outline = "2px solid " + d.color;
+
+      var dot = document.createElement("span");
+      dot.className = "deck-dot";
+      dot.style.background = d.color;
+
+      var name = document.createElement("span");
+      name.className = "deck-name";
+      name.textContent = d.name;
+
+      var count = document.createElement("span");
+      count.className = "deck-count";
+      count.textContent = deckWords(d.id).length + " 語";
+
+      var check = document.createElement("span");
+      check.className = "check";
+      check.textContent = d.id === data.currentDeckId ? "✓" : "";
+
+      var edit = document.createElement("button");
+      edit.className = "icon-btn";
+      edit.textContent = "✏️";
+      edit.title = "名前・色を変更";
+      edit.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openDeckEdit(d);
+      });
+
+      row.appendChild(dot); row.appendChild(name); row.appendChild(count); row.appendChild(check); row.appendChild(edit);
+      row.addEventListener("click", function () { switchDeck(d.id); });
+      box.appendChild(row);
+    });
+  }
+
+  function switchDeck(deckId) {
+    if (deckId !== data.currentDeckId) {
+      data.currentDeckId = deckId;
+      save();
+      applyDeckTheme();
+      exitEditMode();
+      renderList();
+      /* 学習中だったら設定画面にもどす */
+      $("studyArea").style.display = "none";
+      $("summaryPanel").style.display = "none";
+      $("studySetup").style.display = "block";
+      updateHeader();
+      toast("「" + currentDeck().name + "」に切り替えました");
+    }
+    $("deckModal").classList.remove("show");
+  }
+
+  /* --- 作成・編集モーダル --- */
+  var deckEditId = null;   /* null = 新規作成 */
+  var selColor = DECK_COLORS[0];
+
+  function buildColorRow() {
+    var row = $("colorRow");
+    row.innerHTML = "";
+    DECK_COLORS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "color-swatch" + (c === selColor ? " sel" : "");
+      b.style.background = c;
+      b.title = "この色にする";
+      b.addEventListener("click", function () {
+        selColor = c;
+        buildColorRow();
+      });
+      row.appendChild(b);
+    });
+  }
+
+  $("newDeckBtn").addEventListener("click", function () {
+    deckEditId = null;
+    selColor = nextColor();
+    $("deckEditTitle").textContent = "新しい単語帳";
+    $("deckSaveBtn").textContent = "作成する";
+    $("deckNameInput").value = "単語帳" + (data.decks.length + 1);
+    $("deckDeleteBtn").style.display = "none";
+    buildColorRow();
+    $("deckModal").classList.remove("show");
+    $("deckEditModal").classList.add("show");
+  });
+
+  function openDeckEdit(d) {
+    deckEditId = d.id;
+    selColor = d.color;
+    $("deckEditTitle").textContent = "単語帳を編集";
+    $("deckSaveBtn").textContent = "保存する";
+    $("deckNameInput").value = d.name;
+    $("deckDeleteBtn").style.display = data.decks.length > 1 ? "" : "none";
+    buildColorRow();
+    $("deckModal").classList.remove("show");
+    $("deckEditModal").classList.add("show");
+  }
+
+  $("deckCancelBtn").addEventListener("click", function () { $("deckEditModal").classList.remove("show"); });
+
+  $("deckSaveBtn").addEventListener("click", function () {
+    var name = $("deckNameInput").value.trim();
+    if (!name) { toast("単語帳の名前を入力してください"); return; }
+    var dup = findDeckByName(name);
+    if (dup && dup.id !== deckEditId) { toast("同じ名前の単語帳がすでにあります"); return; }
+
+    if (deckEditId) {
+      var d = data.decks.find(function (x) { return x.id === deckEditId; });
+      if (d) { d.name = name; d.color = selColor; }
+      toast("「" + name + "」を更新しました");
+    } else {
+      var nd = { id: newId(), name: name, color: selColor, createdAt: today() };
+      data.decks.push(nd);
+      data.currentDeckId = nd.id;
+      toast("「" + name + "」を作りました");
+    }
+    save();
+    applyDeckTheme();
+    renderList();
+    updateHeader();
+    $("deckEditModal").classList.remove("show");
+  });
+
+  $("deckDeleteBtn").addEventListener("click", function () {
+    if (data.decks.length <= 1) { toast("最後の1冊は削除できません"); return; }
+    var d = data.decks.find(function (x) { return x.id === deckEditId; });
+    if (!d) return;
+    var n = deckWords(d.id).length;
+    if (!window.confirm("「" + d.name + "」とその中の " + n + " 語をすべて削除します。元に戻せません。よろしいですか？")) return;
+    data.decks = data.decks.filter(function (x) { return x.id !== d.id; });
+    data.words = data.words.filter(function (w) { return w.deckId !== d.id; });
+    ensureValid();
+    save();
+    applyDeckTheme();
+    exitEditMode();
+    renderList();
+    updateHeader();
+    $("deckEditModal").classList.remove("show");
+    toast("「" + d.name + "」を削除しました");
+  });
+
   /* ================= 単語一覧 ================= */
   var editId = null;
+
+  function buildDeckSelect(selectedId) {
+    var sel = $("inDeck");
+    sel.innerHTML = "";
+    data.decks.forEach(function (d) {
+      var op = document.createElement("option");
+      op.value = d.id;
+      op.textContent = d.name;
+      if (d.id === selectedId) op.selected = true;
+      sel.appendChild(op);
+    });
+  }
 
   $("wordForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -446,14 +767,24 @@
     if (!word || !meaning) { toast("英単語と意味の両方を入力してください"); return; }
 
     if (editId) {
-      var w = words.find(function (x) { return x.id === editId; });
-      if (w) { w.word = word; w.meaning = meaning; w.memo = memo; }
-      toast("「" + word + "」を更新しました");
+      var w = data.words.find(function (x) { return x.id === editId; });
+      if (w) {
+        w.word = word; w.meaning = meaning; w.memo = memo;
+        var newDeckId = $("inDeck").value || w.deckId;
+        var moved = newDeckId !== w.deckId;
+        w.deckId = newDeckId;
+        if (moved) {
+          var dd = data.decks.find(function (x) { return x.id === newDeckId; });
+          toast("「" + word + "」を「" + (dd ? dd.name : "") + "」に移動しました");
+        } else {
+          toast("「" + word + "」を更新しました");
+        }
+      }
       exitEditMode();
     } else {
-      var dup = words.find(function (x) { return x.word.toLowerCase() === word.toLowerCase(); });
-      if (dup && !window.confirm("「" + word + "」はすでに登録されています。別の意味として追加しますか？")) return;
-      words.unshift({ id: newId(), word: word, meaning: meaning, memo: memo, weak: true, createdAt: today() });
+      var dup = deckWords(data.currentDeckId).find(function (x) { return x.word.toLowerCase() === word.toLowerCase(); });
+      if (dup && !window.confirm("「" + word + "」はこの単語帳にすでにあります。別の意味として追加しますか？")) return;
+      data.words.unshift({ id: newId(), deckId: data.currentDeckId, word: word, meaning: meaning, memo: memo, weak: true, createdAt: today() });
       toast("「" + word + "」を追加しました（苦手マーク付き）");
       $("wordForm").reset();
       $("inWord").focus();
@@ -467,6 +798,8 @@
     $("formTitle").textContent = "単語を編集";
     $("saveBtn").textContent = "保存する";
     $("cancelEditBtn").style.display = "";
+    $("deckSelectField").style.display = "";
+    buildDeckSelect(w.deckId);
     $("inWord").value = w.word;
     $("inMeaning").value = w.meaning;
     $("inMemo").value = w.memo || "";
@@ -477,6 +810,7 @@
     $("formTitle").textContent = "単語を追加";
     $("saveBtn").textContent = "追加する";
     $("cancelEditBtn").style.display = "none";
+    $("deckSelectField").style.display = "none";
     $("wordForm").reset();
   }
   $("cancelEditBtn").addEventListener("click", exitEditMode);
@@ -487,14 +821,15 @@
     var q = $("searchBox").value.trim().toLowerCase();
     var list = $("wordList");
     list.innerHTML = "";
-    var shown = words.filter(function (w) {
+    var all = deckWords(data.currentDeckId);
+    var shown = all.filter(function (w) {
       if (!q) return true;
       return w.word.toLowerCase().indexOf(q) >= 0 ||
              w.meaning.toLowerCase().indexOf(q) >= 0 ||
              (w.memo || "").toLowerCase().indexOf(q) >= 0;
     });
-    $("emptyList").style.display = words.length ? "none" : "";
-    $("listStats").textContent = words.length
+    $("emptyList").style.display = all.length ? "none" : "";
+    $("listStats").textContent = all.length
       ? (q ? shown.length + " 件がヒット" : "😵をタップすると苦手マークを付け外しできます")
       : "";
 
@@ -530,7 +865,7 @@
       del.className = "icon-btn"; del.textContent = "🗑️"; del.title = "削除";
       del.addEventListener("click", function () {
         if (window.confirm("「" + w.word + "」を削除しますか？")) {
-          words = words.filter(function (x) { return x.id !== w.id; });
+          data.words = data.words.filter(function (x) { return x.id !== w.id; });
           if (editId === w.id) exitEditMode();
           save();
           renderList();
@@ -547,10 +882,11 @@
 
   $("startBtn").addEventListener("click", startStudy);
   function startStudy() {
-    var deck = segValue("deckSeg");
-    var pool = deck === "weak" ? words.filter(function (w) { return w.weak; }) : words.slice();
+    var deckMode = segValue("deckSeg");
+    var all = deckWords(data.currentDeckId);
+    var pool = deckMode === "weak" ? all.filter(function (w) { return w.weak; }) : all.slice();
     if (!pool.length) {
-      toast(deck === "weak" ? "苦手マークの単語がありません 🎉" : "単語がまだありません");
+      toast(deckMode === "weak" ? "苦手マークの単語がありません 🎉" : "この単語帳にはまだ単語がありません");
       return;
     }
     if (segValue("orderSeg") === "shuffle") {
@@ -574,7 +910,6 @@
     card.classList.remove("flipped");
     card.classList.toggle("is-weak", !!w.weak);
 
-    /* めくり戻しアニメーション中に文字が変わるのを防ぐ */
     setTimeout(function () {
       $("frontLabel").textContent = e2j ? "英語" : "日本語";
       $("backLabel").textContent = e2j ? "日本語" : "英語";
@@ -593,7 +928,7 @@
 
   function judge(remembered) {
     var w = session.cards[session.idx];
-    var real = words.find(function (x) { return x.id === w.id; });
+    var real = data.words.find(function (x) { return x.id === w.id; });
     if (real) real.weak = !remembered;
     if (remembered) session.okCount++; else session.weakCount++;
     save();
@@ -630,8 +965,9 @@
   document.addEventListener("keydown", function (e) {
     if ($("studyArea").style.display !== "block") return;
     if (!$("page-study").classList.contains("active")) return;
+    if ($("deckModal").classList.contains("show") || $("deckEditModal").classList.contains("show")) return;
     var tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.code === "Space") { e.preventDefault(); $("flipCard").classList.toggle("flipped"); }
     else if (e.key === "ArrowRight") { judge(true); }
     else if (e.key === "ArrowLeft") { judge(false); }
@@ -654,18 +990,34 @@
     return v;
   }
   $("exportCsvBtn").addEventListener("click", function () {
-    if (!words.length) { toast("単語がまだありません"); return; }
-    var rows = ["英単語,意味,メモ,苦手,登録日"];
-    words.forEach(function (w) {
-      rows.push([w.word, w.meaning, w.memo || "", w.weak ? "苦手" : "", w.createdAt || ""].map(csvEscape).join(","));
+    var scope = document.querySelector('input[name="csvScope"]:checked').value;
+    var deckMap = {};
+    data.decks.forEach(function (d) { deckMap[d.id] = d.name; });
+    var ws, fname, header;
+    if (scope === "all") {
+      ws = data.words;
+      fname = "単語帳_全冊_" + today() + ".csv";
+      header = "英単語,意味,メモ,苦手,登録日,単語帳";
+    } else {
+      ws = deckWords(data.currentDeckId);
+      fname = "単語帳_" + currentDeck().name + "_" + today() + ".csv";
+      header = "英単語,意味,メモ,苦手,登録日";
+    }
+    if (!ws.length) { toast("単語がまだありません"); return; }
+    var rows = [header];
+    ws.forEach(function (w) {
+      var cols = [w.word, w.meaning, w.memo || "", w.weak ? "苦手" : "", w.createdAt || ""];
+      if (scope === "all") cols.push(deckMap[w.deckId] || "");
+      rows.push(cols.map(csvEscape).join(","));
     });
-    downloadFile("単語帳_" + today() + ".csv", "﻿" + rows.join("\r\n"), "text/csv;charset=utf-8");
+    downloadFile(fname, "﻿" + rows.join("\r\n"), "text/csv;charset=utf-8");
     toast("CSVをダウンロードしました");
   });
   $("exportJsonBtn").addEventListener("click", function () {
-    if (!words.length) { toast("単語がまだありません"); return; }
-    downloadFile("単語帳バックアップ_" + today() + ".json", JSON.stringify(words, null, 2), "application/json");
-    toast("JSONをダウンロードしました");
+    if (!data.words.length) { toast("単語がまだありません"); return; }
+    var out = { version: 2, decks: data.decks, words: data.words };
+    downloadFile("単語帳バックアップ_" + today() + ".json", JSON.stringify(out, null, 2), "application/json");
+    toast("JSONをダウンロードしました（全" + data.decks.length + "冊）");
   });
 
   /* ================= 読み込み ================= */
@@ -678,30 +1030,11 @@
     reader.onload = function () {
       try {
         var text = String(reader.result).replace(/^﻿/, "");
-        var incoming;
-        if (/\.json$/i.test(file.name) || text.trim().charAt(0) === "[") {
-          incoming = parseJsonImport(text);
-        } else {
-          incoming = parseCsvImport(text);
-        }
-        if (!incoming.length) { toast("読み込める単語が見つかりませんでした"); return; }
-
         var mode = document.querySelector('input[name="importMode"]:checked').value;
-        if (mode === "replace") {
-          if (!window.confirm("現在の " + words.length + " 語をすべて置き換えます。よろしいですか？")) return;
-          words = incoming;
-          save(); renderList();
-          toast(incoming.length + " 語で置き換えました");
+        if (/\.json$/i.test(file.name) || /^[\[{]/.test(text.trim())) {
+          importJson(text, mode);
         } else {
-          var existing = {};
-          words.forEach(function (w) { existing[w.word.toLowerCase() + "|" + w.meaning] = true; });
-          var added = 0;
-          incoming.forEach(function (w) {
-            var key = w.word.toLowerCase() + "|" + w.meaning;
-            if (!existing[key]) { existing[key] = true; words.push(w); added++; }
-          });
-          save(); renderList();
-          toast(added + " 語を追加しました（重複 " + (incoming.length - added) + " 件はスキップ）");
+          importCsv(text, mode);
         }
       } catch (err) {
         toast("読み込みに失敗しました: " + err.message);
@@ -710,43 +1043,153 @@
     reader.readAsText(file, "UTF-8");
   });
 
-  function parseJsonImport(text) {
-    var arr = JSON.parse(text);
-    if (!Array.isArray(arr)) throw new Error("形式が違います");
-    return arr
-      .filter(function (w) { return w && w.word && w.meaning; })
-      .map(function (w) {
-        return {
-          id: w.id || newId(),
-          word: String(w.word),
-          meaning: String(w.meaning),
-          memo: String(w.memo || ""),
-          weak: !!w.weak,
-          createdAt: w.createdAt || today()
-        };
-      });
+  function normalizeWord(w, deckId) {
+    return {
+      id: newId(),
+      deckId: deckId,
+      word: String(w.word),
+      meaning: String(w.meaning),
+      memo: String(w.memo || ""),
+      weak: !!w.weak,
+      createdAt: w.createdAt || today()
+    };
   }
 
-  function parseCsvImport(text) {
+  /* 既存の単語と重複しないものだけ追加。追加数を返す */
+  function mergeWords(items) {
+    var existing = {};
+    data.words.forEach(function (w) {
+      existing[w.deckId + "|" + w.word.toLowerCase() + "|" + w.meaning] = true;
+    });
+    var added = 0;
+    items.forEach(function (w) {
+      var key = w.deckId + "|" + w.word.toLowerCase() + "|" + w.meaning;
+      if (!existing[key]) { existing[key] = true; data.words.push(w); added++; }
+    });
+    return added;
+  }
+
+  function getOrCreateDeck(name) {
+    var d = findDeckByName(name);
+    if (d) return d;
+    d = { id: newId(), name: String(name).trim(), color: nextColor(), createdAt: today() };
+    data.decks.push(d);
+    return d;
+  }
+
+  function afterImport(msg) {
+    ensureValid();
+    save();
+    applyDeckTheme();
+    renderList();
+    updateHeader();
+    toast(msg);
+  }
+
+  function importJson(text, mode) {
+    var parsed = JSON.parse(text);
+
+    /* --- 新形式: {decks, words} --- */
+    if (parsed && Array.isArray(parsed.decks) && Array.isArray(parsed.words)) {
+      if (mode === "replace") {
+        if (!window.confirm("今のすべての単語帳（" + data.decks.length + "冊・" + data.words.length + "語）を、ファイルの内容（" + parsed.decks.length + "冊・" + parsed.words.length + "語）で置き換えます。よろしいですか？")) return;
+        data.decks = parsed.decks;
+        data.words = parsed.words.filter(function (w) { return w && w.word && w.meaning; });
+        data.currentDeckId = parsed.currentDeckId || (parsed.decks[0] && parsed.decks[0].id);
+        afterImport("置き換えました（" + data.decks.length + "冊・" + data.words.length + "語）");
+      } else {
+        var idMap = {};
+        parsed.decks.forEach(function (pd) {
+          var d = getOrCreateDeck(pd.name || "単語帳");
+          idMap[pd.id] = d.id;
+        });
+        var items = parsed.words
+          .filter(function (w) { return w && w.word && w.meaning; })
+          .map(function (w) { return normalizeWord(w, idMap[w.deckId] || data.currentDeckId); });
+        var added = mergeWords(items);
+        afterImport(added + " 語を追加しました（重複 " + (items.length - added) + " 件はスキップ）");
+      }
+      return;
+    }
+
+    /* --- 旧形式: 単語の配列 → 今の単語帳へ --- */
+    if (Array.isArray(parsed)) {
+      var items2 = parsed
+        .filter(function (w) { return w && w.word && w.meaning; })
+        .map(function (w) { return normalizeWord(w, data.currentDeckId); });
+      if (!items2.length) { toast("読み込める単語が見つかりませんでした"); return; }
+      if (mode === "replace") {
+        var cur = deckWords(data.currentDeckId).length;
+        if (!window.confirm("「" + currentDeck().name + "」の " + cur + " 語を、ファイルの " + items2.length + " 語で置き換えます（ほかの単語帳はそのまま）。よろしいですか？")) return;
+        data.words = data.words.filter(function (w) { return w.deckId !== data.currentDeckId; }).concat(items2);
+        afterImport("「" + currentDeck().name + "」を " + items2.length + " 語で置き換えました");
+      } else {
+        var added2 = mergeWords(items2);
+        afterImport(added2 + " 語を「" + currentDeck().name + "」に追加しました（重複 " + (items2.length - added2) + " 件はスキップ）");
+      }
+      return;
+    }
+
+    toast("JSONの形式が違います");
+  }
+
+  function importCsv(text, mode) {
     var rows = parseCsv(text);
-    var out = [];
+    var items = [];
+    var hasDeckCol = false;
     rows.forEach(function (cols, i) {
       if (!cols.length || !cols[0]) return;
-      /* ヘッダー行をスキップ */
-      if (i === 0 && /英単語|word|english/i.test(cols[0])) return;
+      if (i === 0 && /英単語|word|english/i.test(cols[0])) return;  /* ヘッダー行 */
       var word = (cols[0] || "").trim();
       var meaning = (cols[1] || "").trim();
       if (!word || !meaning) return;
-      out.push({
-        id: newId(),
+      var deckName = (cols[5] || "").trim();
+      if (deckName) hasDeckCol = true;
+      items.push({
         word: word,
         meaning: meaning,
         memo: (cols[2] || "").trim(),
         weak: /苦手|weak|1|true/i.test((cols[3] || "").trim()),
-        createdAt: (cols[4] || "").trim() || today()
+        createdAt: (cols[4] || "").trim() || today(),
+        deckName: deckName
       });
     });
-    return out;
+    if (!items.length) { toast("読み込める単語が見つかりませんでした"); return; }
+
+    if (hasDeckCol) {
+      /* 単語帳の列あり → 各冊へ振り分け */
+      if (mode === "replace") {
+        if (!window.confirm("今のすべての単語帳（" + data.decks.length + "冊・" + data.words.length + "語）を、CSVの内容（" + items.length + "語）で置き換えます。よろしいですか？")) return;
+        data.decks = [];
+        data.words = [];
+        var normalized = items.map(function (w) {
+          var d = getOrCreateDeck(w.deckName || "単語帳1");
+          return normalizeWord(w, d.id);
+        });
+        data.words = normalized;
+        data.currentDeckId = data.decks[0] && data.decks[0].id;
+        afterImport("置き換えました（" + data.decks.length + "冊・" + data.words.length + "語）");
+      } else {
+        var items3 = items.map(function (w) {
+          var d = w.deckName ? getOrCreateDeck(w.deckName) : currentDeck();
+          return normalizeWord(w, d.id);
+        });
+        var added3 = mergeWords(items3);
+        afterImport(added3 + " 語を追加しました（重複 " + (items3.length - added3) + " 件はスキップ）");
+      }
+    } else {
+      /* 単語帳の列なし → 今の単語帳へ */
+      var items4 = items.map(function (w) { return normalizeWord(w, data.currentDeckId); });
+      if (mode === "replace") {
+        var cur2 = deckWords(data.currentDeckId).length;
+        if (!window.confirm("「" + currentDeck().name + "」の " + cur2 + " 語を、CSVの " + items4.length + " 語で置き換えます（ほかの単語帳はそのまま）。よろしいですか？")) return;
+        data.words = data.words.filter(function (w) { return w.deckId !== data.currentDeckId; }).concat(items4);
+        afterImport("「" + currentDeck().name + "」を " + items4.length + " 語で置き換えました");
+      } else {
+        var added4 = mergeWords(items4);
+        afterImport(added4 + " 語を「" + currentDeck().name + "」に追加しました（重複 " + (items4.length - added4) + " 件はスキップ）");
+      }
+    }
   }
 
   /* シンプルなCSVパーサー（引用符対応） */
@@ -777,12 +1220,15 @@
 
   /* ================= 全削除 ================= */
   $("clearAllBtn").addEventListener("click", function () {
-    if (!words.length) { toast("データはもう空です"); return; }
-    if (window.confirm("すべての単語（" + words.length + " 語）を削除します。元に戻せません。よろしいですか？")) {
+    if (!data.words.length && data.decks.length <= 1) { toast("データはもう空です"); return; }
+    if (window.confirm("すべての単語帳（" + data.decks.length + "冊・" + data.words.length + "語）を削除します。元に戻せません。よろしいですか？")) {
       if (window.confirm("本当に削除しますか？（JSONバックアップは取りましたか？）")) {
-        words = [];
+        data = { decks: [], words: [], currentDeckId: null };
+        ensureValid();
         save();
+        applyDeckTheme();
         renderList();
+        updateHeader();
         toast("すべて削除しました");
       }
     }
@@ -790,7 +1236,9 @@
 
   /* ================= 起動 ================= */
   load();
+  save();  /* 旧形式から引き継いだ場合に新形式で保存し直す */
   if (!storageOk) toast("⚠️ このブラウザでは自動保存が使えません（プライベートモード等）");
+  applyDeckTheme();
   updateHeader();
   renderList();
 })();
